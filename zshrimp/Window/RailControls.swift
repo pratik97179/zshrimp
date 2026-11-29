@@ -206,7 +206,7 @@ final class WindowMark: RailControl {
 
 /// A layout control drawn as an outlined window. Sends its action up the responder chain, so it reaches the focused pane.
 final class GlyphButton: RailControl {
-    enum Shape { case splitRight, splitDown, float }
+    enum Shape { case splitRight, splitDown, float, phone }
     let shape: Shape
     let action: Selector
 
@@ -232,6 +232,10 @@ final class GlyphButton: RailControl {
             platform.setFill()
             front.fill()
             front.stroke()
+        case .phone:
+            // A phone: a tall outline with an earpiece slot.
+            frame(8.5, 5.5, 15.5, 18.5).stroke()
+            stroke { $0.move(to: point(11, 8)); $0.line(to: point(13, 8)) }
         }
     }
 

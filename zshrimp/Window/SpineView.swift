@@ -16,6 +16,7 @@ final class SpineView: NSView {
         glyphs = isMain ? [
             GlyphButton(.splitRight, action: #selector(PaneContainerView.splitRight(_:)), help: "Split right"),
             GlyphButton(.splitDown, action: #selector(PaneContainerView.splitDown(_:)), help: "Split down"),
+            GlyphButton(.phone, action: #selector(AppDelegate.showSimulators(_:)), help: "iOS Simulator"),
             GlyphButton(.float, action: #selector(MainWindowController.toggleFloating(_:)), help: "Float on top"),
         ] : []
         super.init(frame: .zero)

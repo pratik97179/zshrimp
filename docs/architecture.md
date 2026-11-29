@@ -8,6 +8,7 @@ One window holding many independent terminal sessions, arranged by arbitrary hor
 zshrimp/
   App/        lifecycle, menu commands, key equivalents, chrome typography
   Window/     chassis window, rail, floating mode
+  Simulator/  iOS simulator list and launch from the rail
   Panes/      SplitTree, PaneContainerView, PaneView, Elevation
   Terminal/   TerminalSurface and engine implementations
   Settings/   settings model, persistence, settings window
@@ -62,6 +63,7 @@ The boundary between the app and an engine:
 - the `NSView` to place;
 - process start: `$SHELL -l`, cwd `$HOME`, `TERM=xterm-256color`, `COLORTERM=truecolor`, `LANG`;
 - zsh shell integration (`ShellIntegration`): zsh starts with `ZDOTDIR` set to `~/Library/Application Support/zshrimp/zsh`, whose `.zshenv` restores the user's `ZDOTDIR`, sources their `.zshenv` and adds hooks that send OSC 7 with the directory and OSC 133 `A` at each prompt, and OSC 133 `C` before each command;
+- zshrimp's own prompt: the folder name, then a dim ❯ that turns red after a failed command, with nothing on the right. It is set at the first prompt, after the user's dotfiles have loaded, so it replaces their theme; Powerlevel10k's instant prompt is turned off and the theme is torn down first;
 - process termination on pane close and app quit;
 - process exit, title, directory and running change callbacks; the directory comes from OSC 7; `isRunning` is set by OSC 133 `C` and cleared by `A` or `D`, observed through SwiftTerm's `observeOscEvents`;
 - applying visual settings.
@@ -79,6 +81,7 @@ Creates the window and applies floating mode.
 - The rail is 44pt wide. Each control (`RailControls.swift`) is an outlined ink mark on a round 19pt platform, softly raised: a light glint to the top-left and a soft shade to the bottom-right. Pressing sinks the platform flat. Marks are quiet at rest and ease to full ink near the pointer.
 - Close, minimize and resize stack at the top: a rounded cross that turns vermilion under the pointer, a bar, and a two-headed diagonal arrow.
 - Split right, split down and float sit at the bottom as outlined windows: divided down the middle, divided across, and one window lifted off another that rises further while floating. They send their actions up the responder chain, so they reach the focused pane.
+- Above float, a phone outline opens a menu of available iOS simulators grouped by runtime, newest first, with booted ones checked. Picking one boots it with `xcrun simctl` and opens Simulator.app on it, or DeviceHub on Xcodes that no longer ship Simulator.app (`Simulator`).
 - Without a title bar AppKit's close, minimize and zoom only beep, so `ChassisWindow` implements them: close asks the delegate first, zoom toggles between the screen's visible frame and the previous frame.
 - Dragging the rail moves the window; double-clicking it zooms.
 - Chrome text is set in SF Pro Rounded (`Typography`): the rail name in 15pt semibold, spaced 2.5pt and reading bottom to top; pane header labels in 11pt medium; the Settings form in the rounded design. Terminal text keeps the monospaced face chosen in Settings.
