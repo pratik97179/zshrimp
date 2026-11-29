@@ -15,6 +15,17 @@ enum ShellIntegration {
       autoload -Uz add-zsh-hook
       add-zsh-hook precmd _zshrimp_prompt_start
       add-zsh-hook preexec _zshrimp_command_start
+      # zshrimp's own prompt: the folder, then a dim ❯ that turns red after a failed command.
+      # Runs after the user's dotfiles, so it replaces their theme; Powerlevel10k is torn down first.
+      typeset -g POWERLEVEL9K_DISABLE_INSTANT_PROMPT=true
+      _zshrimp_prompt_setup() {
+        add-zsh-hook -d precmd _zshrimp_prompt_setup
+        (( $+functions[prompt_powerlevel9k_teardown] )) && prompt_powerlevel9k_teardown
+        setopt prompt_percent
+        PROMPT=$'%1~ %(?.%{\e[2m%}❯%{\e[22m%}.%F{red}❯%f) '
+        RPROMPT=
+      }
+      add-zsh-hook precmd _zshrimp_prompt_setup
     fi
     """#
 
